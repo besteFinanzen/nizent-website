@@ -18,14 +18,12 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(base, { waitUntil: "load" });
 await page.waitForTimeout(3000);
 
-const targets = (process.env.SECTIONS || "home,mpg,dlrg,gallery,about,services,contact").split(",");
+const targets = (process.env.SECTIONS || "home,mpg,dlrg,gallery,process,about,services,contact").split(",");
 
 for (const id of targets) {
   await page.evaluate((id) => {
     const el = document.getElementById(id);
-    const lenis = window.__lenis;
-    if (el && lenis?.scrollTo) lenis.scrollTo(el, { immediate: true, force: true });
-    else if (el) window.scrollTo(0, el.offsetTop - 60);
+    if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 76);
   }, id);
   await page.waitForTimeout(1600);
   await page.screenshot({ path: `${outDir}/${id}.png` });

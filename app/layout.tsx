@@ -1,28 +1,34 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, Caveat } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const inter = Inter({
+const instrument = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  variable: "--font-script",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Nizent - Software, die den Unterschied macht",
+  title: "Nizent - Entwickeln, was wirklich hilft",
   description:
-    "Nizent entwickelt individuelle Software, die genau auf deinen Zweck zugeschnitten ist. Maßgeschneidert, verlässlich und mit Wirkung.",
+    "Nizent entwickelt Software, die Lücken schließt: Apps und Werkzeuge für Schulen, Vereine, den Alltag und Dich.",
   metadataBase: new URL("https://nizent.de"),
   openGraph: {
-    title: "Nizent - Software, die den Unterschied macht",
+    title: "Nizent - Entwickeln, was wirklich hilft",
     description:
-      "Individuelle Software, gebaut mit Handwerksqualität. Für Alle, die Technologie brauchen, die wirkt und nicht nur da ist.",
+      "Apps und Werkzeuge, die eine Sache richtig machen. Für Schulen, Vereine, den Alltag und Dich.",
     url: "https://nizent.de",
     siteName: "Nizent",
     locale: "de_DE",
@@ -36,14 +42,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="de" className={`${spaceGrotesk.variable} ${inter.variable}`}>
+    <html
+      lang="de"
+      className={`${bricolage.variable} ${instrument.variable} ${caveat.variable}`}
+    >
       <body>
-        <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: "absolute" }}>
-          <filter id="nz-rough" x="-5%" y="-15%" width="110%" height="130%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="2" seed="7" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" />
-          </filter>
-        </svg>
+        <noscript>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         {children}
       </body>
     </html>

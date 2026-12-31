@@ -1,19 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { sfx } from "@/lib/audio";
 import { settings } from "@/lib/settings";
 
 /*
- * The nizent logo, rebuilt piece by piece.
- * Each polygon is traced 1:1 from RealLogo.svg (1080×1080 canvas),
- * extruded in Z so the flat mark becomes a real 3D object.
- *
- * Choreography is driven by "marks": the normalized scroll positions of
- * each page section (measured at runtime). Between two marks, the cube
- * smoothly interpolates position / scale / explode-spread.
+ * The Nizent logo, rebuilt piece by piece from RealLogo.svg (1080x1080).
+ * Each polygon is extruded around its own centroid so the eight pieces can
+ * assemble on load and still meet flush at rest. The cube lives inside a
+ * bounded canvas and is turned by dragging; no scroll choreography.
  */
 
 const CX = 540;
@@ -48,88 +45,35 @@ const PIECES: PieceDef[] = [
   { pts: [[794, 950.48], [354, 696.45], [354, 465.51], [794, 719.54]], color: "#0b3f60", emissive: "#062033" },
 ];
 
-// Cube state at each section (order: home, mpg, dlrg, gallery, about, services, contact)
-interface Params {
-  x: number;
-  y: number;
-  s: number;
-  spread: number;
+export interface CubeControl {
+  yaw: number;
+  pitch: number;
 }
 
-const SECTION_PARAMS: Params[] = [
-  { x: 0, y: 1.1, s: 0.72, spread: 0 },      // home -floats above the headline
-  { x: -3.15, y: 0, s: 0.38, spread: 0 },    // mpg -peeks from the left edge
-  { x: 3.15, y: 0, s: 0.38, spread: 0 },     // dlrg -peeks from the right edge
-  { x: -3.15, y: 0, s: 0.38, spread: 0 },    // gallery -peeks from the left edge
-  { x: 0, y: 0.1, s: 0.8, spread: 1 },       // about -fully exploded
-  { x: -3.2, y: 0, s: 0.38, spread: 0 },     // services -peeks from the left edge
-  { x: 3.2, y: 0, s: 0.36, spread: 0 },      // contact -reassembled at the right edge
-];
-
-const FALLBACK_MARKS = [0.06, 0.24, 0.4, 0.55, 0.7, 0.84, 0.95];
-
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
-
-function smooth(u: number) {
-  return u * u * (3 - 2 * u);
-}
-
-// Region i = [b[i], b[i+1]] settles at P[i]: each transition completes within
-// the first ~22% of the region, then the exact params are held -the cube is
-// always fully settled (and perfectly flush) before the user rests anywhere.
-function paramsAt(p: number, marks: number[]): Params {
-  const P = SECTION_PARAMS;
-  const n = P.length;
-  const b: number[] = [0];
-  for (let i = 1; i < n; i++) b.push((marks[i - 1] + marks[i]) / 2);
-  b.push(1);
-
-  for (let i = 0; i < n; i++) {
-    if (p >= b[i] && p <= b[i + 1]) {
-      if (i === 0) return P[0];
-      const segLen = b[i + 1] - b[i] || 1;
-      const w = smooth(Math.min(1, (p - b[i]) / segLen / 0.22));
-      return {
-        x: lerp(P[i - 1].x, P[i].x, w),
-        y: lerp(P[i - 1].y, P[i].y, w),
-        s: lerp(P[i - 1].s, P[i].s, w),
-        spread: lerp(P[i - 1].spread, P[i].spread, w),
-      };
-    }
-  }
-  return P[n - 1];
-}
-
-// Shared mouse state (window-level, since the canvas ignores pointer events)
-const mouseState = { x: 0, y: 0 };
-if (typeof window !== "undefined") {
-  window.addEventListener(
-    "mousemove",
-    (e) => {
-      mouseState.x = (e.clientX / window.innerWidth - 0.5) * 2;
-      mouseState.y = -(e.clientY / window.innerHeight - 0.5) * 2;
-    },
-    { passive: true }
-  );
-}
-
-const spreadRef: MutableRefObject<number> = { current: 0 };
-
-// smoothed audio energy, sampled once per frame (read by pieces + particles)
+// smoothed audio energy, sampled once per frame (read by the pieces)
 export const frameLevel = { bass: 0, mid: 0, high: 0 };
 
-function Piece({ def, index }: { def: PieceDef; index: number }) {
+function clamp01(v: number) {
+  return Math.max(0, Math.min(1, v));
+}
+
+function Piece({
+  def,
+  index,
+  intro,
+}: {
+  def: PieceDef;
+  index: number;
+  intro: { current: { t: number; reduced: boolean } };
+}) {
   const meshRef = useRef<THREE.Mesh>(null);
   const edgeRef = useRef<THREE.LineSegments>(null);
   const matRef = useRef<THREE.MeshStandardMaterial>(null);
   const edgeMatRef = useRef<THREE.LineBasicMaterial>(null);
 
   const { geometry, edges, center, dir, tumble } = useMemo(() => {
-    // Piece points relative to the LOGO center…
+    // Piece points relative to the logo centre, then its own centroid.
     const local = def.pts.map(([x, y]) => [x - CX, -(y - CY)] as Pt);
-    // …then find the piece's own centroid so it can spin in place.
     const cx = local.reduce((a, p) => a + p[0], 0) / local.length;
     const cy = local.reduce((a, p) => a + p[1], 0) / local.length;
     const centered = local.map(([x, y]) => [x - cx, y - cy] as Pt);
@@ -140,50 +84,54 @@ function Piece({ def, index }: { def: PieceDef; index: number }) {
     shape.closePath();
 
     const geo = new THREE.ExtrudeGeometry(shape, { depth: DEPTH, bevelEnabled: false });
-    // Shape coords are already centroid-relative -only center the extrusion depth.
+    // Shape coords are already centroid-relative; only centre the extrusion depth.
     geo.translate(0, 0, -DEPTH / 2);
 
     const edgeGeo = new THREE.EdgesGeometry(geo, 10);
 
-    // Explode direction: away from logo center, alternating z
+    // Explode / assemble direction: away from the logo centre, alternating z.
     const len = Math.hypot(cx, cy) || 1;
     const dir = new THREE.Vector3(cx / len, cy / len, index % 2 === 0 ? 0.5 : -0.5);
 
     const tumble = {
-      x: ((index % 3) - 1) * 0.6,
-      y: ((index % 4) - 1.5) * 0.45,
-      z: (index % 2 === 0 ? 1 : -1) * 0.55,
-      speed: 0.3 + (index % 5) * 0.11,
+      x: ((index % 3) - 1) * 0.55,
+      y: ((index % 4) - 1.5) * 0.4,
+      z: (index % 2 === 0 ? 1 : -1) * 0.45,
       phase: index * 1.13,
     };
 
     return { geometry: geo, edges: edgeGeo, center: new THREE.Vector3(cx, cy, 0), dir, tumble };
   }, [def, index]);
 
-  useFrame((state) => {
+  useFrame(() => {
     const mesh = meshRef.current;
     const edge = edgeRef.current;
     if (!mesh || !edge) return;
-    const t = state.clock.elapsedTime;
-    const spread = spreadRef.current;
+    const { t, reduced } = intro.current;
 
-    const dist = spread * 170;
-    const bob = Math.sin(t * 0.3 + tumble.phase) * (4 + spread * 14);
+    // Each piece joins in sequence during the first ~1.1 seconds.
+    const raw = reduced ? 1 : clamp01((t - index * 0.035) / 0.9);
+    const eased = 1 - Math.pow(1 - raw, 3);
+    const spread = 1 - eased;
+    const dist = spread * 130;
+
+    const bob = reduced ? 0 : Math.sin(t * 0.55 + tumble.phase) * 1.7;
 
     mesh.position.set(
       center.x + dir.x * dist,
-      center.y + dir.y * dist,
-      dir.z * dist + bob
+      center.y + dir.y * dist + bob,
+      dir.z * dist
     );
-    mesh.rotation.x = spread * tumble.x + Math.sin(t * tumble.speed + tumble.phase) * 0.14 * spread;
-    mesh.rotation.y = spread * tumble.y + Math.cos(t * tumble.speed * 0.8 + tumble.phase) * 0.14 * spread;
-    mesh.rotation.z = spread * tumble.z;
+    mesh.rotation.set(
+      spread * tumble.x,
+      spread * tumble.y,
+      spread * tumble.z
+    );
 
     edge.position.copy(mesh.position);
     edge.rotation.copy(mesh.rotation);
 
     if (matRef.current) {
-      // gentle glow that breathes with the bass -subtle, never distracting
       matRef.current.emissiveIntensity =
         settings.visuals.cube.emissiveBase + frameLevel.bass * settings.visuals.cube.emissiveBoost;
     }
@@ -200,57 +148,68 @@ function Piece({ def, index }: { def: PieceDef; index: number }) {
           ref={matRef}
           color={def.color}
           emissive={def.emissive}
-          emissiveIntensity={0.5}
-          metalness={0.25}
+          emissiveIntensity={0.35}
+          metalness={0.18}
           roughness={0.5}
           flatShading
         />
       </mesh>
       <lineSegments ref={edgeRef} geometry={edges}>
-        <lineBasicMaterial ref={edgeMatRef} color="#00e0ff" transparent opacity={0.35} />
+        <lineBasicMaterial ref={edgeMatRef} color="#8fb0c2" transparent opacity={0.35} />
       </lineSegments>
     </>
   );
 }
 
 export default function IsometricCube({
-  progress,
-  marks,
+  control,
+  reduced = false,
+  offsetX = 0,
 }: {
-  progress: number;
-  marks?: number[] | null;
+  control: { current: CubeControl };
+  reduced?: boolean;
+  offsetX?: number;
 }) {
   const rig = useRef<THREE.Group>(null);
-  const smoothMouse = useRef({ x: 0, y: 0 });
-  const activeMarks = marks ?? FALLBACK_MARKS;
+  const cur = useRef({ yaw: -0.32, pitch: -0.12 });
+  const intro = useRef({ t: 0, reduced });
 
   useFrame((state) => {
     const g = rig.current;
     if (!g) return;
-    const t = state.clock.elapsedTime;
+    const t = reduced ? 0 : state.clock.elapsedTime;
+    intro.current.t = t;
+    intro.current.reduced = reduced;
 
-    smoothMouse.current.x += (mouseState.x - smoothMouse.current.x) * 0.05;
-    smoothMouse.current.y += (mouseState.y - smoothMouse.current.y) * 0.05;
-
-    const p = paramsAt(progress, activeMarks);
     const lv = sfx.level();
     frameLevel.bass = lv.bass;
     frameLevel.mid = lv.mid;
     frameLevel.high = lv.high;
-    const parallaxX = 0.09 + 0.11 * p.spread;
-    const parallaxY = 0.12 + 0.14 * p.spread;
-    g.position.set(p.x, p.y, 0);
-    g.scale.setScalar(BASE_SCALE * p.s);
-    g.rotation.x = smoothMouse.current.y * parallaxX + Math.sin(t * 0.09) * 0.03;
-    g.rotation.y = smoothMouse.current.x * parallaxY + Math.sin(t * 0.07) * 0.06;
-    g.rotation.z = Math.sin(t * 0.055) * 0.025;
-    spreadRef.current = p.spread;
+
+    const target = control.current;
+    const k = reduced ? 1 : 0.12;
+    cur.current.yaw += (target.yaw - cur.current.yaw) * k;
+    cur.current.pitch += (target.pitch - cur.current.pitch) * k;
+
+    const idleYaw = reduced ? 0 : Math.sin(t * 0.3) * 0.11;
+    const idlePitch = reduced ? 0 : Math.sin(t * 0.23) * 0.045;
+
+    g.rotation.y = cur.current.yaw + idleYaw;
+    g.rotation.x = cur.current.pitch + idlePitch;
+    g.rotation.z = reduced ? 0 : Math.sin(t * 0.17) * 0.012;
+
+    const bobY = reduced ? 0 : Math.sin(t * 0.68) * 0.035;
+    g.position.set(offsetX, bobY, 0);
+
+    // Subtle sound reaction; zero when sound is off.
+    const pulse = 1 + lv.bass * 0.012;
+    g.scale.setScalar(BASE_SCALE * pulse);
   });
 
   return (
     <group ref={rig}>
       {PIECES.map((def, i) => (
-        <Piece key={i} def={def} index={i} />
+        <Piece key={i} def={def} index={i} intro={intro} />
       ))}
     </group>
   );
