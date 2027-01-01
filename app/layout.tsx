@@ -50,7 +50,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem("nizent-theme");var d=s? s==="dark":matchMedia("(prefers-color-scheme: dark)").matches;var el=document.documentElement;if(d)el.classList.add("on-night");el.style.colorScheme=d?"dark":"light";}catch(e){}})();`,
+            __html: `(function(){try{var mq=matchMedia("(prefers-color-scheme: dark)");function apply(){var el=document.documentElement;var d=mq.matches;el.classList.toggle("on-night",d);el.style.colorScheme=d?"dark":"light";}apply();mq.addEventListener("change",apply);}catch(e){}})();`,
           }}
         />
       </head>

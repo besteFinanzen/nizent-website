@@ -1541,6 +1541,14 @@ section[id] {
   text-decoration-color: currentColor;
 }
 
+.contact-form-wrap {
+  background: var(--color-paper-deep);
+  border: 1px solid rgba(20, 33, 42, 0.1);
+  border-radius: 18px;
+  padding: clamp(20px, 3vw, 32px);
+  box-shadow: 0 18px 34px -28px rgba(20, 33, 42, 0.4);
+}
+
 .contact-form {
   display: grid;
   gap: 1.15rem;
@@ -1576,7 +1584,8 @@ section[id] {
   justify-items: start;
   padding: clamp(20px, 3vw, 32px);
   border-radius: 14px;
-  background: var(--color-paper-deep);
+  border: 1px solid rgba(20, 33, 42, 0.1);
+  background: var(--color-paper-light);
 }
 
 .form-success p {
@@ -2034,10 +2043,17 @@ html.on-night .form-error {
   color: #f0c0a8;
 }
 html.on-night .form-success {
-  background: var(--d-bg-raised);
+  background: var(--d-bg-field);
+  border-color: var(--d-line);
 }
 html.on-night .form-success p {
   color: var(--d-text);
+}
+
+html.on-night .contact-form-wrap {
+  background: var(--d-bg-raised);
+  border-color: var(--d-line);
+  box-shadow: 0 18px 34px -28px rgba(0, 0, 0, 0.6);
 }
 
 html.on-night .site-footer {

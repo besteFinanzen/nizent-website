@@ -13,7 +13,6 @@ import { scrollToId } from "@/lib/dom";
 import { sfx } from "@/lib/audio";
 import { SECTION_IDS } from "@/lib/sections";
 import SoundToggle from "./SoundToggle";
-import ThemeToggle from "./ThemeToggle";
 
 const LINKS = [
   { id: "mpg", key: "nav.work" },
@@ -122,7 +121,6 @@ export default function Navbar() {
             </div>
 
             <div className="nav-controls">
-              <ThemeToggle />
               <SoundToggle />
               <div className="lang-group" role="group" aria-label={t("nav.language")}>
                 <button
