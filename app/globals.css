@@ -1767,3 +1767,333 @@ section[id] {
   color: var(--color-ink-faint);
   margin-bottom: 2rem;
 }
+
+/* ---------- dark mode ----------
+ *
+ * The site's "night" design language lives in the `.on-night` override rules
+ * above (used by the DLRG band). Site-wide dark mode reuses that language by
+ * putting `on-night` on <html> (see lib/theme.ts + the init script in
+ * app/layout.tsx), so every existing `.on-night` rule applies automatically.
+ * This block only adds the remaining overrides for components that still
+ * hardcode light-mode colors. Selectors are prefixed with `html.on-night` so
+ * nothing here can leak into the light theme or into the DLRG band in light
+ * mode.
+ */
+
+html.on-night {
+  /* dark-mode palette */
+  --d-bg: #0d151c; /* page background */
+  --d-bg-raised: #16222b; /* cards, panels, rows, footer */
+  --d-bg-field: #1b2933; /* inputs + interactive nodes (most elevated) */
+  --d-bg-overlay: #101a22; /* header, dropdown */
+  --d-text: #d9e2e6;
+  --d-text-soft: #a9b7be;
+  --d-text-faint: #7f8e97;
+  --d-line-soft: rgba(217, 226, 230, 0.08);
+  --d-line: rgba(217, 226, 230, 0.16);
+  --d-line-strong: rgba(217, 226, 230, 0.34);
+  --d-focus: #e2704a; /* oxide brightened for dark surfaces */
+  color-scheme: dark;
+}
+
+html.on-night body,
+html.on-night .legal-page {
+  background: var(--d-bg);
+  color: var(--d-text);
+}
+
+html.on-night ::-webkit-scrollbar-track {
+  background: var(--d-bg);
+}
+html.on-night ::-webkit-scrollbar-thumb {
+  background: #2a3a44;
+  border-color: var(--d-bg);
+}
+
+/* --- nav / header --- */
+
+html.on-night .nav-link {
+  color: var(--d-text-soft);
+}
+html.on-night .nav-link:hover {
+  color: var(--d-text);
+  text-decoration-color: var(--color-oxide-soft);
+}
+html.on-night .nav-link[aria-current="location"] {
+  color: var(--d-text);
+}
+
+html.on-night .brand {
+  color: var(--d-text);
+}
+html.on-night .brand:hover {
+  color: #7db3d2;
+}
+
+html.on-night .icon-btn {
+  border-color: var(--d-line-strong);
+  color: var(--d-text);
+}
+html.on-night .icon-btn:hover {
+  border-color: var(--d-text);
+  background: var(--d-line-soft);
+}
+
+html.on-night .lang-btn {
+  color: var(--d-text-faint);
+}
+html.on-night .lang-btn:hover {
+  color: var(--d-text);
+}
+html.on-night .lang-btn[aria-pressed="true"] {
+  color: var(--d-text);
+  background: var(--d-line-soft);
+}
+
+html.on-night .site-header.is-scrolled {
+  background: rgba(13, 21, 28, 0.94);
+  box-shadow: 0 10px 24px -22px rgba(0, 0, 0, 0.7);
+}
+
+html.on-night .menu-panel {
+  background: var(--d-bg);
+  box-shadow: 0 18px 30px -24px rgba(0, 0, 0, 0.6);
+}
+html.on-night .menu-link {
+  color: var(--d-text);
+}
+html.on-night .menu-link:hover {
+  background: var(--d-bg-raised);
+}
+
+/* --- hero --- */
+
+html.on-night .drag-hint {
+  color: var(--d-text-faint);
+}
+html.on-night .cube-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.25) 45%,
+    transparent 72%
+  );
+}
+
+html.on-night .work-row {
+  background: var(--d-bg-raised);
+  color: var(--d-text);
+}
+html.on-night .work-meta {
+  color: var(--d-text-soft);
+}
+html.on-night .work-arrow {
+  color: var(--d-text-faint);
+}
+html.on-night .work-row:hover .work-arrow {
+  color: var(--color-oxide-soft);
+}
+
+/* --- tabs, steps, process --- */
+
+html.on-night .tab {
+  color: var(--d-text-soft);
+}
+html.on-night .tab:hover {
+  background: var(--d-line-soft);
+  color: var(--d-text);
+}
+html.on-night .tab[aria-selected="true"] {
+  background: var(--color-paper-light);
+  color: var(--color-ink);
+}
+
+html.on-night .step-btn {
+  color: var(--d-text-soft);
+}
+html.on-night .step-btn:hover {
+  background: var(--d-line-soft);
+  color: var(--d-text);
+}
+html.on-night .step-btn[aria-selected="true"] {
+  background: var(--d-bg-raised);
+  color: var(--d-text);
+}
+html.on-night .step-num,
+html.on-night .step-index,
+html.on-night .diagram-node-num {
+  color: var(--color-oxide-soft);
+}
+
+html.on-night .loop-note {
+  color: var(--d-text-soft);
+}
+html.on-night .loop-note svg {
+  color: var(--color-oxide-soft);
+}
+
+html.on-night .step-panel {
+  background: var(--d-bg-raised);
+}
+html.on-night .step-panel h3,
+html.on-night .step-detail,
+html.on-night .step-result dd {
+  color: var(--d-text);
+}
+html.on-night .step-result dt {
+  color: var(--d-text-faint);
+}
+
+html.on-night .process-diagram {
+  border-color: var(--d-line);
+  background: var(--d-bg-raised);
+}
+html.on-night .diagram-node {
+  border-color: var(--d-line-strong);
+  background: var(--d-bg-field);
+  color: var(--d-text);
+}
+html.on-night .diagram-node:not(.is-active):hover {
+  border-color: rgba(217, 226, 230, 0.45);
+  background: var(--d-bg-raised);
+}
+html.on-night .diagram-node.is-active {
+  border-color: var(--d-focus);
+  background: var(--d-bg);
+  box-shadow: 0 14px 30px -24px rgba(0, 0, 0, 0.6);
+}
+html.on-night .diagram-node:focus-visible {
+  outline-color: var(--d-focus);
+}
+html.on-night .diagram-next {
+  color: var(--d-text-faint);
+}
+html.on-night .diagram-loop {
+  color: var(--color-oxide-soft);
+}
+html.on-night .diagram-loop span {
+  color: var(--d-text-soft);
+}
+html.on-night .diagram-loop[data-on="true"] svg {
+  color: var(--d-focus);
+}
+
+/* --- about / services --- */
+
+html.on-night .letter {
+  color: var(--d-text);
+}
+html.on-night .signature-name {
+  color: #8fc0dc;
+}
+html.on-night .signature-role {
+  color: var(--d-text-faint);
+}
+
+html.on-night .service-col {
+  border-top-color: var(--d-focus);
+}
+html.on-night .service-col h3 {
+  color: var(--d-text);
+}
+html.on-night .service-col p {
+  color: var(--d-text-soft);
+}
+
+/* --- contact / form / footer --- */
+
+html.on-night .contact-direct-label {
+  color: var(--d-text-faint);
+}
+html.on-night .contact-email {
+  color: var(--d-text);
+  text-decoration-color: var(--d-line-strong);
+}
+html.on-night .contact-email:hover {
+  color: #7db3d2;
+}
+
+html.on-night .field {
+  border-color: var(--d-line-strong);
+  background: var(--d-bg-field);
+  color: var(--d-text);
+}
+html.on-night .field::placeholder {
+  color: #71818b;
+}
+html.on-night .field:focus {
+  outline-color: var(--d-focus);
+  border-color: var(--d-focus);
+}
+html.on-night .form-note {
+  color: var(--d-text-soft);
+}
+html.on-night .form-error {
+  border-left-color: var(--d-focus);
+  background: rgba(226, 112, 74, 0.14);
+  color: #f0c0a8;
+}
+html.on-night .form-success {
+  background: var(--d-bg-raised);
+}
+html.on-night .form-success p {
+  color: var(--d-text);
+}
+
+html.on-night .site-footer {
+  background: var(--d-bg-raised);
+}
+html.on-night .footer-name {
+  color: var(--d-text);
+}
+html.on-night .footer-tagline,
+html.on-night .footer-link {
+  color: var(--d-text-soft);
+}
+html.on-night .footer-link:hover {
+  color: var(--color-oxide-soft);
+}
+html.on-night .footer-copy {
+  color: var(--d-text-faint);
+}
+
+/* --- screenshots --- */
+
+html.on-night .shot {
+  box-shadow: inset 0 0 0 1px var(--d-line), 0 22px 38px -26px rgba(0, 0, 0, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+html.on-night .phone-frame {
+  box-shadow: inset 0 0 0 1px rgba(217, 226, 230, 0.14),
+    0 16px 22px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* --- brand mark: use the light variant on dark --- */
+
+html.on-night .brand img,
+html.on-night .cube-fallback img,
+html.on-night .cube-still {
+  content: url("/logo-light.svg");
+}
+
+/* --- legal pages --- */
+
+html.on-night .legal-body h2,
+html.on-night .legal-body h3 {
+  color: var(--d-text);
+}
+html.on-night .legal-body p {
+  color: var(--d-text-soft);
+}
+html.on-night .legal-body a {
+  color: var(--color-oxide-soft);
+}
+html.on-night .legal-body a:hover {
+  color: var(--d-text);
+}
+html.on-night .legal-sep {
+  border-top-color: var(--d-line);
+}
+html.on-night .legal-note {
+  color: var(--d-text-faint);
+}

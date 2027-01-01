@@ -45,7 +45,15 @@ export default function RootLayout({
     <html
       lang="de"
       className={`${bricolage.variable} ${instrument.variable} ${caveat.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem("nizent-theme");var d=s? s==="dark":matchMedia("(prefers-color-scheme: dark)").matches;var el=document.documentElement;if(d)el.classList.add("on-night");el.style.colorScheme=d?"dark":"light";}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body>
         <noscript>
           <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>

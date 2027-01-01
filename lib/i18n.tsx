@@ -39,6 +39,8 @@ const translations: Record<Lang, Record<string, string>> = {
     "nav.main": "Hauptnavigation",
     "sound.on": "Ton einschalten",
     "sound.off": "Ton ausschalten",
+    "nav.themeDark": "Dunkelmodus einschalten",
+    "nav.themeLight": "Heller Modus einschalten",
 
     // hero
     "hero.title": "Entwickeln, was wirklich hilft",
@@ -262,6 +264,8 @@ const translations: Record<Lang, Record<string, string>> = {
     "nav.main": "Main navigation",
     "sound.on": "Turn sound on",
     "sound.off": "Turn sound off",
+    "nav.themeDark": "Turn on dark mode",
+    "nav.themeLight": "Turn on light mode",
 
     // hero
     "hero.title": "Building what really helps",

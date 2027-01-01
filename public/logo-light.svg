@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Light variant of the Nizent logo for use on dark backgrounds.
+     Generated from logo.svg with the navy/steel fills brightened. -->
+
+<svg
+   width="1080"
+   height="1080"
+   viewBox="0 0 1080 1080"
+   version="1.1"
+   xmlns="http://www.w3.org/2000/svg">
+  <g>
+    <path
+       style="fill:#3c86ad;fill-opacity:1"
+       d="m 86.66715,854.9935 200,-115.47 v 190 l -200,115.47 z" />
+    <path
+       style="fill:#3c86ad;fill-opacity:1"
+       d="m 87 244.99349 200 115.47001 v 300 l -200 115.47 z" />
+    <path
+       style="fill:#5ea8c8;fill-opacity:1"
+       d="m 87 244.99349 200 -115.47 V 360.4635 Z" />
+    <path
+       style="fill:#5ea8c8;fill-opacity:1"
+       d="m 287,129.52349 439.66715,254.03 V 614.4935 L 287,360.4635 Z" />
+    <path
+       style="fill:#5ea8c8;fill-opacity:1"
+       d="M 993.33285,225.0065 793.33284,340.47651 v -190 L 993.33285,35.006505 Z" />
+    <path
+       style="fill:#5ea8c8;fill-opacity:1"
+       d="M 993.33285,835.00651 793.333,719.537 l -1.6e-4,-300.0005 200.00001,-115.47 z" />
+    <path
+       style="fill:#3c86ad;fill-opacity:1"
+       d="M 993.33285 835.00651 793.33284 950.47649 V 719.53651 Z" />
+    <path
+       style="fill:#3c86ad;fill-opacity:1"
+       d="M 794,950.47649 354,696.4465 v -230.94 l 440,254.03001 z" />
+    <path
+       style="fill:#9cc9de;fill-opacity:1"
+       d="M 87.402661,245.19929 286.95663,360.54996" />
+    <path
+       style="fill:#9cc9de;fill-opacity:1"
+       d="M 793.333,719.037 992.94885,834.76311" />
+  </g>
+</svg>
