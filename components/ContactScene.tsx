@@ -125,6 +125,7 @@ export default function ContactScene() {
                         type="text"
                         required
                         autoComplete="name"
+                        placeholder={t("contact.form.nameHint")}
                         value={form.name}
                         onChange={update("name")}
                         className="field"
@@ -140,6 +141,7 @@ export default function ContactScene() {
                         type="email"
                         required
                         autoComplete="email"
+                        placeholder={t("contact.form.emailHint")}
                         value={form.email}
                         onChange={update("email")}
                         className="field"
@@ -156,6 +158,7 @@ export default function ContactScene() {
                       name="message"
                       required
                       rows={6}
+                      placeholder={t("contact.form.messageHint")}
                       value={form.message}
                       onChange={update("message")}
                       className="field"

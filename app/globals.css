@@ -2027,6 +2027,9 @@ html.on-night .field {
   background: var(--d-bg-field);
   color: var(--d-text);
 }
+html.on-night .field-label {
+  color: var(--d-text);
+}
 html.on-night .field::placeholder {
   color: #71818b;
 }
