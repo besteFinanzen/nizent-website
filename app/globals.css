@@ -15,8 +15,9 @@
   --color-night: #101c24;
   --color-night-soft: #c3ced2;
   --color-night-dim: #8fa0a8;
-  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-instrument), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-saira), "Saira", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-fragment), "Fragment Mono", ui-monospace, monospace;
 }
 
 html {
@@ -41,8 +42,9 @@ h3,
 h4 {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.02;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
 p {
@@ -100,11 +102,12 @@ section[id] {
 }
 
 .kicker {
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--color-oxide-deep);
-  letter-spacing: 0.01em;
 }
 
 .on-night .kicker {
@@ -376,9 +379,9 @@ section[id] {
 }
 
 .step-num {
-  font-family: var(--font-body);
+  font-family: var(--font-mono);
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--color-oxide-deep);
   min-width: 1.25rem;
   font-variant-numeric: tabular-nums;
@@ -447,9 +450,13 @@ section[id] {
 }
 
 .fact-list dt {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--color-ink-faint);
+  padding-top: 0.1rem;
 }
 
 .fact-list dd {
@@ -587,6 +594,7 @@ section[id] {
   font-family: var(--font-display);
   font-size: 1.18rem;
   font-weight: 600;
+  font-stretch: 125%;
   letter-spacing: -0.02em;
   transition: color 0.2s ease;
 }
@@ -1645,6 +1653,7 @@ section[id] {
   display: block;
   font-family: var(--font-display);
   font-weight: 600;
+  font-stretch: 125%;
   font-size: 1.05rem;
   color: var(--color-ink);
   line-height: 1.2;

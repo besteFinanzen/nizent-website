@@ -1,22 +1,35 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, Caveat } from "next/font/google";
+import {
+  Space_Grotesk,
+  Fragment_Mono,
+  Caveat,
+  Saira,
+} from "next/font/google";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
+const space = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-bricolage",
+  variable: "--font-space",
   display: "swap",
 });
 
-const instrument = Instrument_Sans({
+const fragment = Fragment_Mono({
   subsets: ["latin"],
-  variable: "--font-instrument",
+  weight: "400",
+  variable: "--font-fragment",
   display: "swap",
 });
 
 const caveat = Caveat({
   subsets: ["latin"],
   variable: "--font-script",
+  display: "swap",
+});
+
+const saira = Saira({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-saira",
   display: "swap",
 });
 
@@ -44,7 +57,7 @@ export default function RootLayout({
   return (
     <html
       lang="de"
-      className={`${bricolage.variable} ${instrument.variable} ${caveat.variable}`}
+      className={`${space.variable} ${fragment.variable} ${caveat.variable} ${saira.variable}`}
       suppressHydrationWarning
     >
       <head>
